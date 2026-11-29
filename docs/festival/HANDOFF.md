@@ -105,6 +105,8 @@
 - 공개 배포 전: 이용 제한 재설정(비용 관리), 무응답·간식 NPC 문구 다듬기
 
 ## 7. 배포 (Vercel + Upstash Redis, 2026-11-29~)
+- **배포 주소:** https://kg-phj-chatbot-6km1.vercel.app (`/` → `/game`으로 이동, 관리자 `/admin`). Vercel Hobby, 함수 지역 hnd1(도쿄) — `vercel.json`의 `regions`로 고정.
+- **Redis:** Upstash `kg-phj-chatbot-redis` (Vercel Storage로 연결, 도쿄 hnd1, Free: 월 50만 명령 · 250MB). 2026-11-29에 로컬 콘텐츠를 `data:push`로 처음 올림.
 - **저장소:** GitHub `yabaisansan/kg-phj-chatbot` (공개). 저장소 루트 = 이 `chatbot/` 폴더. `main`에 push하면 Vercel이 자동 배포.
   - push용 디플로이 키: 이 Mac의 `~/.ssh/kg_phj_chatbot_deploy` (공개 키만 GitHub에 등록됨).
   - `.env`, `data-festival/`, `data-festival-backups/`는 올라가지 않는다(.gitignore).
