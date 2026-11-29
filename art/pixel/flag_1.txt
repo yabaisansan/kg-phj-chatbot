@@ -1,0 +1,3 @@
+# flag_1 — 깃발 든 관객
+base=veteran_4
+e=#2a9d8f h=#1f776c f=#e9c46a n=#d4a84a a=#264653

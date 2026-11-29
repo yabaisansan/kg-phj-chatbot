@@ -1,0 +1,418 @@
+{
+  "_설명": "맵 크기, 구역, NPC 위치와 임시 외형. NPC 키는 NPC ID(n_…)입니다. 관리자 페이지에서 이름을 바꿔도 자리가 유지됩니다(_name은 알아보기용 메모, 예전처럼 이름을 키로 써도 동작). 여기 없는 NPC는 빈 자리에 자동 배치됩니다. anim: headbang(헤드뱅잉) · bounce(들썩임) · zone type: stage(facing up이면 위쪽이 무대 앞) · truck(color) · booth · pit(깃발&슬램존 타원 바닥) · mat · rest · extras: 대화하지 않는 장식 관객(img는 assets.json extras의 키, anim: headbang, pose: lie는 누운 자세, flip: 좌우 반전) · 돗자리존의 mats: 돗자리 위치·크기·색(서로 겹치지 않게) · flag: \"skull\"(흰 바탕 해골)·\"flame\"(검은 바탕 불꽃) 또는 색 배열(위에서부터 줄무늬) · 장소 이름 글씨는 무대만 보이고, 다른 구역은 showLabel: true일 때만",
+  "world": {
+    "width": 1920,
+    "height": 1080
+  },
+  "playerStart": {
+    "x": 960,
+    "y": 845
+  },
+  "zones": [
+    {
+      "type": "stage",
+      "label": "MAIN STAGE",
+      "x": 560,
+      "y": 30,
+      "w": 860,
+      "h": 150
+    },
+    {
+      "type": "truck",
+      "label": "버거 트럭",
+      "x": 40,
+      "y": 205,
+      "w": 200,
+      "h": 100,
+      "color": "#ffc94d"
+    },
+    {
+      "type": "truck",
+      "label": "떡볶이 트럭",
+      "x": 40,
+      "y": 365,
+      "w": 200,
+      "h": 100,
+      "color": "#ff8a80"
+    },
+    {
+      "type": "truck",
+      "label": "커피 트럭",
+      "x": 40,
+      "y": 525,
+      "w": 200,
+      "h": 100,
+      "color": "#8ecae6"
+    },
+    {
+      "type": "booth",
+      "label": "굿즈 부스",
+      "x": 1630,
+      "y": 250,
+      "w": 250,
+      "h": 150
+    },
+    {
+      "type": "pit",
+      "label": "깃발 & 슬램존",
+      "x": 844,
+      "y": 564,
+      "w": 266,
+      "h": 208
+    },
+    {
+      "type": "mat",
+      "label": "잔디 돗자리존",
+      "x": 1450,
+      "y": 600,
+      "w": 390,
+      "h": 330,
+      "mats": [
+        {
+          "x": 1460,
+          "y": 612,
+          "w": 170,
+          "h": 60,
+          "color": "#ff8fab"
+        },
+        {
+          "x": 1652,
+          "y": 612,
+          "w": 180,
+          "h": 60,
+          "color": "#8ecae6"
+        },
+        {
+          "x": 1460,
+          "y": 694,
+          "w": 170,
+          "h": 60,
+          "color": "#b5e48c"
+        },
+        {
+          "x": 1652,
+          "y": 694,
+          "w": 180,
+          "h": 60,
+          "color": "#ffd166"
+        },
+        {
+          "x": 1460,
+          "y": 776,
+          "w": 170,
+          "h": 60,
+          "color": "#cdb4db"
+        },
+        {
+          "x": 1652,
+          "y": 776,
+          "w": 180,
+          "h": 60,
+          "color": "#ffb563"
+        },
+        {
+          "x": 1460,
+          "y": 858,
+          "w": 170,
+          "h": 60,
+          "color": "#a0c4ff"
+        },
+        {
+          "x": 1652,
+          "y": 858,
+          "w": 180,
+          "h": 60,
+          "color": "#ffadad"
+        }
+      ]
+    },
+    {
+      "type": "rest",
+      "label": "휴식존",
+      "x": 20,
+      "y": 830,
+      "w": 380,
+      "h": 220,
+      "showLabel": true
+    },
+    {
+      "type": "stage",
+      "label": "SUB STAGE",
+      "x": 670,
+      "y": 972,
+      "w": 610,
+      "h": 96,
+      "facing": "up"
+    }
+  ],
+  "npcs": {
+    "n_0c08eceff67b302bb7196570": {
+      "x": 880,
+      "y": 720,
+      "shirt": "#2f3e5c",
+      "hair": "#3b2a20",
+      "_name": "밴드티 수집가"
+    },
+    "n_81fc179bb4c1a6599c0a2f51": {
+      "x": 975,
+      "y": 610,
+      "shirt": "#1d1d1d",
+      "hair": "#d23c3c",
+      "acc": "mohawk",
+      "_name": "슬램존 단골"
+    },
+    "n_b742d7c2ce66d76e58cf7708": {
+      "x": 1075,
+      "y": 720,
+      "shirt": "#111111",
+      "hair": "#111111",
+      "acc": "longhair",
+      "anim": "headbang",
+      "_name": "헤드뱅어"
+    },
+    "n_894ec91b61d59e44e7e21d75": {
+      "x": 1000,
+      "y": 230,
+      "shirt": "#f2a7c3",
+      "hair": "#6b4a2e",
+      "acc": "lightstick",
+      "_name": "밤샘 밴드팬"
+    },
+    "n_21024305ddfb0fbccaebb826": {
+      "x": 1120,
+      "y": 250,
+      "shirt": "#bfe3ff",
+      "hair": "#2a2a2a",
+      "acc": "headband",
+      "_name": "케이팝 러버"
+    },
+    "n_5abc7641114a80a46dd386ab": {
+      "x": 1545,
+      "y": 712,
+      "shirt": "#7a5a3a",
+      "hair": "#cfcfcf",
+      "acc": "beret",
+      "_name": "돗자리 재즈러"
+    },
+    "n_bc2114896d07056ff196d7e7": {
+      "x": 1750,
+      "y": 970,
+      "shirt": "#e3a33b",
+      "hair": "#2b1b12",
+      "acc": "glasses",
+      "_name": "그루브 탐험가"
+    },
+    "n_5bfa2ca4fc899bd5cf96829a": {
+      "x": 815,
+      "y": 924,
+      "shirt": "#ffffff",
+      "hair": "#111111",
+      "acc": "cap",
+      "_name": "힙합퍼"
+    },
+    "n_08983f945b3f781b00b64ae8": {
+      "x": 948,
+      "y": 944,
+      "shirt": "#7cf0d8",
+      "hair": "#ff66cc",
+      "acc": "glasses",
+      "_name": "레이브 러버"
+    },
+    "n_da33a5324ae8c2c792c174be": {
+      "x": 1640,
+      "y": 450,
+      "shirt": "#ffe066",
+      "hair": "#4a2d5c",
+      "acc": "lightstick",
+      "_name": "뭔가 근엄하고 흥이 많은 녀석"
+    },
+    "n_da657f4932adcc75149ae91d": {
+      "x": 400,
+      "y": 430,
+      "shirt": "#ff9f6b",
+      "hair": "#5a3a22",
+      "acc": "bag",
+      "_name": "사탕 나눔러"
+    },
+    "n_9aba95550f73b7d1a10dcbca": {
+      "x": 340,
+      "y": 720,
+      "shirt": "#8a8a8a",
+      "hair": "#555555",
+      "acc": "hood",
+      "_name": "말없는 관객"
+    },
+    "n_bb0131d8b8f7bc9e0c46fec8": {
+      "x": 1360,
+      "y": 620,
+      "shirt": "#8ee07a",
+      "hair": "#7a4a2a",
+      "acc": "bag",
+      "_name": "젤리 나눔러"
+    },
+    "n_508c01baedef79979984a2da": {
+      "x": 480,
+      "y": 780,
+      "shirt": "#ffb3d1",
+      "hair": "#2a2a2a",
+      "acc": "bag",
+      "_name": "초코 나눔러"
+    },
+    "n_48e11e0acd94115830cee3ab": {
+      "x": 205,
+      "y": 905,
+      "shirt": "#3b4a6b",
+      "hair": "#1b1b1b",
+      "acc": "earphones",
+      "_name": "이어폰 낀 관객"
+    },
+    "n_5df827fd9284130ac6b08530": {
+      "x": 1088,
+      "y": 916,
+      "shirt": "#2a2a33",
+      "hair": "#3b2a20",
+      "acc": "beanie",
+      "_name": "포락 매니아"
+    },
+    "n_d0acf4afa865f38f1bb0c83b": {
+      "x": 600,
+      "y": 260,
+      "shirt": "#1b1b1b",
+      "hair": "#5a3a22",
+      "acc": "mic",
+      "anim": "bounce",
+      "_name": "락발라드 매니아"
+    },
+    "n_b205b3110d751c479fde10c4": {
+      "x": 1300,
+      "y": 300,
+      "shirt": "#8b1e1e",
+      "hair": "#7a5a2a",
+      "legs": "#3b4a6b",
+      "acc": [
+        "longhair",
+        "flannel"
+      ],
+      "_name": "플란넬 셔츠가 잘 어울리는 관객"
+    },
+    "n_23f29c94c617a31a47a1d696": {
+      "x": 1585,
+      "y": 330,
+      "shirt": "#2b2b33",
+      "hair": "#39c5bb",
+      "shorts": "#39c5bb",
+      "acc": "mikumask",
+      "_name": "39"
+    },
+    "n_4bf1490d47a7ce0cf5f8b8a2": {
+      "x": 820,
+      "y": 620,
+      "shirt": "#151515",
+      "hair": "#6b4426",
+      "acc": [
+        "longhair",
+        "beard"
+      ],
+      "anim": "headbang",
+      "_name": "수염 메탈헤드"
+    },
+    "n_16abfd86ca6f69d610ad39db": {
+      "x": 1200,
+      "y": 800,
+      "shirt": "#2c2c2c",
+      "hair": "#2a1a12",
+      "shorts": "#3b4a6b",
+      "acc": [
+        "ponytail",
+        "towel"
+      ],
+      "anim": "bounce",
+      "_name": "일본인 원정러"
+    }
+  },
+  "filler": {
+    "count": 36
+  },
+  "ambientLines": [
+    "와 사람 진짜 많다",
+    "물 어디서 팔아요?",
+    "다음 무대 몇 시지…",
+    "앞자리 가고 싶다",
+    "배고프다 푸드트럭 가자",
+    "오늘 날씨 미쳤다",
+    "아까 그 무대 봤어?",
+    "굿즈 줄 너무 길어…",
+    "선크림 바를걸",
+    "여기서 보면 잘 보이네"
+  ],
+  "extras": [
+    {
+      "img": "flag_1",
+      "x": 905,
+      "y": 650,
+      "flag": "skull"
+    },
+    {
+      "img": "flag_2",
+      "x": 1050,
+      "y": 650,
+      "flag": "flame",
+      "flip": true
+    },
+    {
+      "img": "hb_1",
+      "x": 1135,
+      "y": 645,
+      "anim": "headbang"
+    },
+    {
+      "img": "hb_2",
+      "x": 1145,
+      "y": 735,
+      "anim": "headbang",
+      "flip": true
+    },
+    {
+      "img": "hb_3",
+      "x": 1020,
+      "y": 775,
+      "anim": "headbang"
+    },
+    {
+      "img": "hb_4",
+      "x": 1195,
+      "y": 690,
+      "anim": "headbang",
+      "flip": true
+    },
+    {
+      "img": "mat_sit1",
+      "x": 1520,
+      "y": 630
+    },
+    {
+      "img": "mat_lie1",
+      "x": 1742,
+      "y": 642,
+      "pose": "lie"
+    },
+    {
+      "img": "mat_sit2",
+      "x": 1700,
+      "y": 712,
+      "flip": true
+    },
+    {
+      "img": "mat_sit3",
+      "x": 1560,
+      "y": 794
+    },
+    {
+      "img": "mat_lie2",
+      "x": 1742,
+      "y": 888,
+      "pose": "lie",
+      "flip": true
+    }
+  ]
+}

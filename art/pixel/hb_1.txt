@@ -1,0 +1,3 @@
+# hb_1 — 관객용 변형
+base=veteran_2
+a=#3b2a20 c=#1b1b1b d=#e63946 g=#c1121f

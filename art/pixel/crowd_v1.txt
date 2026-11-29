@@ -1,0 +1,3 @@
+# crowd_v1 — 관객용 변형
+base=veteran_1
+a=#5a3a22 j=#b03030 g=#ffffff h=#ff8c00 e=#ffffff i=#ff8c00

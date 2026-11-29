@@ -1,0 +1,3 @@
+# mat_lie1 — 관객용 변형
+base=extra_4
+b=#7fb069

@@ -1,0 +1,3 @@
+# crowd_i3 — 관객용 변형
+base=insider_3
+c=#f4b6c2 e=#f9d3db d=#8ecae6 f=#1f1f1f

@@ -1,0 +1,3 @@
+# npc_jazz_sit — 돗자리에 앉은 돗자리 재즈러
+base=insider_4_nomat
+pose=sit

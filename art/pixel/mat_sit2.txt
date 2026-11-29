@@ -1,0 +1,4 @@
+# mat_sit2 — 관객용 변형
+base=insider_3
+pose=sit
+c=#9ad1d4 e=#c9e8ea d=#ffb4a2

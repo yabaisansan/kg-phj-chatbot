@@ -1,0 +1,3 @@
+# mat_sit1 — 관객용 변형
+base=extra_2
+pose=sit

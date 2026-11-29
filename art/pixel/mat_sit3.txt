@@ -1,0 +1,4 @@
+# mat_sit3 — 관객용 변형
+base=hipster_3
+pose=sit
+a=#f6bd60 b=#5a3a22

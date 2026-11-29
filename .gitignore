@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.vercel/
+data/
+data-festival/
+data-festival-backups/
+.DS_Store
+art/pixel/_preview.png

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>스몰토크에서 살아남기 ~ 페스티벌 편 ~</title>
+  <meta name="robots" content="noindex">
+  <style>
+    /* 한글 픽셀 폰트 — 둥근모꼴(무료) */
+    @font-face { font-family: 'DungGeunMo'; src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff'); font-weight: normal; font-display: swap; }
+    :root {
+      --ink: #1b1b1f; --paper: #fffbea; --sky: #e6f4ff; --accent: #ff7a59; --grass: #5f9a3c; --dim: rgba(20, 16, 12, .55);
+      --font: 'DungGeunMo', 'Galmuri11', ui-monospace, 'Apple SD Gothic Neo', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #2b3a22; color: var(--ink); font-family: var(--font); }
+    #game { position: fixed; inset: 0; display: grid; place-items: center; }
+    #game canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+    #overlay { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+
+    /* 픽셀 상자 공통 */
+    .px { background: var(--paper); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+    .btn { font: inherit; font-size: 15px; padding: 8px 14px; cursor: pointer; background: var(--accent); color: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.ghost { background: #fff; color: var(--ink); }
+    .btn:disabled { opacity: .5; cursor: default; }
+    input.txt { font: inherit; font-size: 16px; padding: 9px 10px; border: 3px solid var(--ink); background: #fff; outline: none; min-width: 0; }
+    input.txt:focus { background: #fffdf3; }
+
+    /* 말풍선 (월드 좌표를 따라다님) */
+    .bubble { position: absolute; transform: translate(-50%, -100%); max-width: 260px; width: max-content; padding: 7px 10px 8px; font-size: 15px; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; white-space: pre-wrap; pointer-events: none; transition: opacity .25s; }
+    .bubble::after { content: ''; position: absolute; left: 50%; bottom: -10px; width: 10px; height: 7px; transform: translateX(-50%); background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    .bubble.below { transform: translate(-50%, 0); }
+    .bubble.below::after { top: -10px; bottom: auto; clip-path: polygon(50% 0, 0 100%, 100% 100%); }
+    .bubble .who { display: block; font-size: 12px; color: #8a5a3c; margin-bottom: 2px; }
+    .bubble.player { background: var(--sky); }
+    .bubble.ambient { background: #fff; font-size: 13px; padding: 5px 8px; box-shadow: 2px 2px 0 var(--ink); border-width: 2px; opacity: .92; }
+    .bubble.long { max-height: 150px; overflow: hidden; }
+    .bubble.fade { opacity: 0; }
+    /* 입력 중 표시: 점이 늘어나도 한 줄 유지 (줄바꿈 금지 + 점 3개 폭 확보) */
+    .dots { display: inline-block; white-space: nowrap; }
+    .dots::after { content: '…'; animation: dots 1s steps(3) infinite; display: inline-block; width: 2.2em; white-space: nowrap; text-align: left; }
+    @keyframes dots { 0% { content: '.'; } 33% { content: '..'; } 66% { content: '...'; } }
+    .hint { position: absolute; transform: translate(-50%, -100%); padding: 3px 7px; font-size: 13px; background: var(--ink); color: #fff; white-space: nowrap; pointer-events: none; }
+    .hint b { color: #ffd166; font-weight: normal; }
+    .hint.below { transform: translate(-50%, 0); }   /* 말 걸기 안내는 발밑에 — 위쪽 NPC 말풍선과 겹치지 않게 */
+
+    /* HUD */
+    #hud { position: fixed; top: 12px; left: 12px; z-index: 6; padding: 8px 12px; font-size: 14px; line-height: 1.5; max-width: calc(100vw - 24px); }
+    #hud .title { font-size: 16px; }
+    /* HUD 픽셀 아이콘 (이모지 대신, 검은색) */
+    #hud .pxi { display: inline-block; vertical-align: -2px; image-rendering: pixelated; }
+    #hud .keys { color: #6b5a4a; font-size: 13px; }
+    #logBtn { position: fixed; top: 12px; right: 12px; z-index: 6; }
+
+    /* 대화 입력창 */
+    #talk { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 7; width: min(640px, calc(100vw - 24px)); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    #talk .head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+    #talk .head b { font-weight: normal; color: #8a5a3c; }
+    #talk form { display: flex; gap: 8px; }
+    #talk form input { flex: 1; }
+    #talkNote { font-size: 13px; color: #c0392b; min-height: 0; }
+
+    /* 흥미 게이지 */
+    .gauge { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .gauge .bar { display: flex; gap: 2px; }
+    .gauge .bar i { width: 14px; height: 12px; border: 2px solid var(--ink); background: #fff; }
+    .gauge .bar i.on { background: #ff6b8a; }
+    .gauge .bar.mid i.on { background: #ffb347; }
+    .gauge .bar.low i.on { background: #9aa4b1; }
+    .gauge .num { min-width: 3em; }
+    .gauge .delta { font-size: 14px; opacity: 0; transition: opacity .2s; }
+    .gauge .delta.show { opacity: 1; }
+    .gauge .delta.up { color: #1f9d55; } .gauge .delta.down { color: #c0392b; }
+    #gaugeWhy { font-size: 12px; color: #8a7a6a; min-height: 1em; }
+    /* 힌트 */
+    #hintBox { display: flex; flex-wrap: wrap; gap: 6px; }
+    #hintBox .chip { font: inherit; font-size: 14px; padding: 6px 10px; cursor: pointer; background: #fff7d6; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); text-align: left; }
+    #hintBox .chip:hover { background: #ffe98a; }
+    #hintBox .tip { font-size: 13px; color: #6b5a4a; }
+    #talk .head .btns { display: flex; gap: 6px; }
+    #hintBtn.empty { opacity: .45; }
+    /* 시계·배터리 */
+    #hud .stats { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-top: 2px; }
+    .batt { display: inline-flex; align-items: center; gap: 4px; }
+    .batt .cells { display: inline-flex; gap: 1px; padding: 1px; border: 2px solid var(--ink); }
+    .batt .cells i { width: 6px; height: 9px; background: #e8e2cf; }
+    .batt .cells i.on { background: #4caf50; }
+    .batt.low .cells i.on { background: #f39c12; }
+    .batt.crit .cells i.on { background: #e74c3c; }
+    #hudRest { color: #1f9d55; }
+    /* 가방: 간식 나눔러에게 받은 간식 (누르면 먹기) */
+    #hudBag { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; color: #6b5a4a; }
+    #hudBag .slot { position: relative; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; background: #f3ead2; border: 2px solid var(--ink); cursor: default; }
+    #hudBag .slot canvas { width: 24px; height: 24px; image-rendering: pixelated; }
+    #hudBag .slot .n { position: absolute; right: 1px; bottom: -2px; font-size: 12px; color: var(--ink); }
+    #hudBag .slot.empty canvas { opacity: .25; }
+    #hudBag .slot.ready { cursor: pointer; outline: 2px dashed #b4462b; outline-offset: 1px; }
+    #hudBag .slot.pop { animation: slotPop .45s; }
+    @keyframes slotPop { 40% { transform: scale(1.35); } }
+
+    /* 엔딩 */
+    #ending { position: fixed; inset: 0; z-index: 11; display: grid; place-items: center; background: var(--dim); padding: 16px; }
+    #ending .card { width: min(460px, 100%); padding: 24px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+    #ending .big { font-size: 44px; line-height: 1; }
+    #ending h2 { margin: 0; font-size: 24px; font-weight: normal; }
+    #ending p { margin: 0; font-size: 15px; line-height: 1.6; color: #4a3f35; }
+    #ending .stat { font-size: 13px; color: #6b5a4a; line-height: 1.7; }
+
+    /* 알림은 화면 오른쪽 위(대화 기록 버튼 아래)에 — 가운데 캐릭터 말풍선과 겹치지 않게 */
+    #toast { position: fixed; right: 12px; top: 60px; z-index: 9; max-width: min(360px, calc(100vw - 24px)); padding: 10px 14px; font-size: 15px; line-height: 1.45; text-align: left; transition: opacity .3s; }
+    #toast.hide { opacity: 0; pointer-events: none; }
+
+    /* 대화 기록 */
+    #log { position: fixed; top: 60px; right: 12px; bottom: 12px; z-index: 8; width: min(360px, calc(100vw - 24px)); display: flex; flex-direction: column; }
+    #log .head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 3px solid var(--ink); }
+    #logList { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; }
+    #logList .row .w { color: #8a5a3c; font-size: 12px; display: block; }
+    #logList .row.me .w { color: #2c6aa0; }
+    #logList .empty { color: #8a7a6a; }
+
+    /* 시작 화면 */
+    #start { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(20, 16, 12, .3); padding: 16px; }   /* 뒤에 맵이 비쳐 보이게 옅게 */
+    #start .card { width: min(460px, 100%); max-height: 100%; overflow-y: auto; padding: 30px 26px 26px; display: flex; flex-direction: column; gap: 16px; text-align: center; }
+    #start h1 { margin: 0; font-size: 28px; font-weight: normal; line-height: 1.35; }
+    #start h1 .sub { display: block; font-size: 24px; }
+    #start p { margin: 0 0 4px; word-break: keep-all; font-size: 15px; color: #6b5a4a; line-height: 1.6; }
+    #start form { display: flex; flex-direction: column; gap: 12px; }
+    #startErr { color: #c0392b; font-size: 13px; }
+    #start .goal { margin: 0; padding: 16px 18px; list-style: none; text-align: left; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.6; word-break: keep-all; background: #fff7e6; border: 3px solid var(--ink); }
+    #start .goal li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; }
+    #start .goal li > span:first-child { font-weight: bold; }
+    #start .goal b { color: #b4462b; font-weight: normal; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="game"></div>
+  <div id="overlay"></div>
+
+  <div id="hud" class="px" hidden>
+    <div class="title"><svg class="pxi pxi-tent" viewBox="0 0 9 8" width="18" height="16" aria-hidden="true" shape-rendering="crispEdges" fill="#1b1b1f"><rect x="4" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/></svg> <span id="hudName"></span> · <svg class="pxi pxi-heart" viewBox="0 0 7 6" width="14" height="12" aria-hidden="true" shape-rendering="crispEdges" fill="#1b1b1f"><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/></svg> 친구 <span id="hudFriends">0</span>/<span id="hudGoal">3</span> · <svg class="pxi pxi-bulb" viewBox="0 0 7 9" width="14" height="18" aria-hidden="true" shape-rendering="crispEdges" fill="#1b1b1f"><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/></svg> <span id="hudHints">3</span></div>
+    <div class="stats"><span><svg class="pxi pxi-clock" viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges" fill="#1b1b1f"><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/></svg> <span id="hudClock">14:00</span></span><span class="batt" id="hudBatt"><svg class="pxi pxi-battery" viewBox="0 0 10 6" width="20" height="12" aria-hidden="true" shape-rendering="crispEdges" fill="#1b1b1f"><rect x="0" y="0" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/></svg> <span class="cells" id="hudBattCells"></span> <span id="hudBattNum">100</span></span><span id="hudRest" hidden>휴식 중 +</span></div>
+    <div id="hudBag"><span>가방</span></div>
+    <div class="keys">이동 방향키·WASD · 말 걸기 Space · 자리 뜨기 Esc · 기록 L</div>
+  </div>
+  <button id="logBtn" class="btn ghost" type="button" hidden>대화 기록</button>
+
+  <div id="talk" class="px" hidden>
+    <div class="head"><span><b id="talkWith"></b>와(과) 대화 중</span><span class="btns"><button class="btn ghost" id="hintBtn" type="button" title="말문이 막힐 때 할 만한 말을 추천받아요">💡 힌트 <span id="hintLeft">3</span></button><button class="btn ghost" id="leaveBtn" type="button">자리 뜨기 (Esc)</button></span></div>
+    <div id="gaugeBox" hidden>
+      <div class="gauge"><span>흥미</span><span class="bar" id="gaugeBar"></span><span class="num" id="gaugeNum"></span><span class="delta" id="gaugeDelta"></span></div>
+      <div id="gaugeWhy"></div>
+    </div>
+    <div id="hintBox" hidden></div>
+    <form id="talkForm" autocomplete="off">
+      <input class="txt" id="talkInput" maxlength="300" placeholder="하고 싶은 말을 입력하세요" aria-label="메시지">
+      <button class="btn" id="sendBtn" type="submit">말하기</button>
+    </form>
+    <div id="talkNote" hidden></div>
+  </div>
+
+  <div id="toast" class="px hide" role="status"></div>
+
+  <div id="ending" hidden>
+    <div class="card px">
+      <div class="big" id="endIcon"></div>
+      <h2 id="endTitle"></h2>
+      <p id="endDesc"></p>
+      <div class="stat" id="endStat"></div>
+      <button class="btn" type="button" id="againBtn">다시 하기</button>
+    </div>
+  </div>
+
+  <aside id="log" class="px" hidden>
+    <div class="head"><span>대화 기록</span><button class="btn ghost" id="logClose" type="button">닫기</button></div>
+    <div id="logList"><div class="empty">아직 나눈 대화가 없어요.</div></div>
+  </aside>
+
+  <div id="start">
+    <div class="card px">
+      <h1>스몰토크에서 살아남기<span class="sub">~ 페스티벌 편 ~</span></h1>
+      <p>사람들에게 말을 걸어 덕질 메이트를 만들어 보세요.</p>
+      <ul class="goal" aria-label="게임 목표">
+        <li><span aria-hidden="true">*</span><span><b><span id="goalEnd">21:00</span> 헤드라이너</b> 전까지 <b>친구 <span id="goalFriends">3</span>명</b>을 만들면 성공!</span></li>
+        <li><span aria-hidden="true">*</span><span>다가가서 <b>Space</b>로 말을 걸어요. 대화가 즐거우면 흥미 게이지가 올라 친구(♥)가 돼요.</span></li>
+        <li><span aria-hidden="true">*</span><span>말할수록 소셜 배터리가 줄어요. 0이 되면 집에 가야 하니 휴식존에서 쉬어 가세요.</span></li>
+        <li><span aria-hidden="true">*</span><span>할 말이 막히면 힌트를 써요. (한 판에 <span id="goalHints">3</span>번)</span></li>
+      </ul>
+      <form id="startForm">
+        <input class="txt" id="nameInput" maxlength="20" placeholder="내 이름" aria-label="이름" required>
+        <button class="btn" type="submit" id="startBtn" disabled>불러오는 중…</button>
+        <div id="startErr" hidden></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <script type="module" src="/game.js"></script>
+</body>
+</html>

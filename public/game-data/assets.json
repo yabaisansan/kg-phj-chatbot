@@ -1,0 +1,131 @@
+{
+  "_설명": "그림 교체용 목록. 경로를 비워 두면 임시 픽셀 그림을 자동으로 그립니다(그런지·보카로·수염 메탈헤드·일본인 원정러·플레이어는 일부러 비워 둠). 캐릭터 그림은 art/pixel/*.txt를 고친 뒤 'python3 scripts/build-pixel-art.py'로 public/game-data/pixel-art/*.svg를 만듭니다. PNG·SVG 모두 '/game-data/파일명'처럼 적으세요. filler는 \"경로\" 또는 {\"src\": 경로, \"count\": 사람 수}. extras는 layout.json extras에서 쓰는 장식 관객 그림. npcBack: 화면 위쪽(메인 스테이지)을 바라보는 NPC의 뒷모습(말을 걸면 앞모습으로 돌아봄). 서브 스테이지는 화면 아래라 그쪽을 보는 NPC는 앞모습 그대로 쓴다. npcs·npcBack의 키는 NPC ID(n_…)이고, 이름을 키로 써도 동작합니다. _npcNames는 알아보기용 메모.",
+  "character": {
+    "width": 32,
+    "height": 48
+  },
+  "player": "",
+  "npcs": {
+    "n_0c08eceff67b302bb7196570": "/game-data/pixel-art/veteran_1.svg",
+    "n_81fc179bb4c1a6599c0a2f51": "/game-data/pixel-art/veteran_3.svg",
+    "n_b742d7c2ce66d76e58cf7708": "/game-data/pixel-art/veteran_2.svg",
+    "n_894ec91b61d59e44e7e21d75": "/game-data/pixel-art/idol_2.svg",
+    "n_21024305ddfb0fbccaebb826": "/game-data/pixel-art/idol_1.svg",
+    "n_5abc7641114a80a46dd386ab": "/game-data/pixel-art/npc_jazz_sit.svg",
+    "n_bc2114896d07056ff196d7e7": "/game-data/pixel-art/hipster_2.svg",
+    "n_5bfa2ca4fc899bd5cf96829a": "/game-data/pixel-art/hipster_1.svg",
+    "n_08983f945b3f781b00b64ae8": "/game-data/pixel-art/insider_1.svg",
+    "n_da33a5324ae8c2c792c174be": "/game-data/pixel-art/otaku_1.svg",
+    "n_da657f4932adcc75149ae91d": "/game-data/pixel-art/insider_3.svg",
+    "n_9aba95550f73b7d1a10dcbca": "/game-data/pixel-art/hipster_3.svg",
+    "n_bb0131d8b8f7bc9e0c46fec8": "/game-data/pixel-art/insider_2.svg",
+    "n_508c01baedef79979984a2da": "/game-data/pixel-art/otaku_4.svg",
+    "n_48e11e0acd94115830cee3ab": "/game-data/pixel-art/earphone_listener.svg",
+    "n_5df827fd9284130ac6b08530": "/game-data/pixel-art/hipster_4.svg",
+    "n_d0acf4afa865f38f1bb0c83b": "/game-data/pixel-art/veteran_4.svg",
+    "n_b205b3110d751c479fde10c4": "",
+    "n_23f29c94c617a31a47a1d696": "",
+    "n_4bf1490d47a7ce0cf5f8b8a2": "",
+    "n_16abfd86ca6f69d610ad39db": ""
+  },
+  "filler": [
+    {
+      "src": "/game-data/pixel-art/extra_1.svg",
+      "count": 6
+    },
+    {
+      "src": "/game-data/pixel-art/extra_2.svg",
+      "count": 5
+    },
+    {
+      "src": "/game-data/pixel-art/extra_4.svg",
+      "count": 5
+    },
+    {
+      "src": "/game-data/pixel-art/otaku_2.svg",
+      "count": 5
+    },
+    {
+      "src": "/game-data/pixel-art/otaku_3.svg",
+      "count": 5
+    },
+    {
+      "src": "/game-data/pixel-art/crowd_v1.svg",
+      "count": 1
+    },
+    {
+      "src": "/game-data/pixel-art/crowd_v2.svg",
+      "count": 1
+    },
+    {
+      "src": "/game-data/pixel-art/crowd_v3.svg",
+      "count": 1
+    },
+    {
+      "src": "/game-data/pixel-art/crowd_v4.svg",
+      "count": 1
+    },
+    {
+      "src": "/game-data/pixel-art/crowd_v5.svg",
+      "count": 1
+    },
+    {
+      "src": "/game-data/pixel-art/crowd_i1.svg",
+      "count": 1
+    },
+    {
+      "src": "/game-data/pixel-art/crowd_i2.svg",
+      "count": 1
+    },
+    {
+      "src": "/game-data/pixel-art/crowd_i3.svg",
+      "count": 1
+    },
+    {
+      "src": "/game-data/pixel-art/crowd_i4.svg",
+      "count": 1
+    },
+    {
+      "src": "/game-data/pixel-art/crowd_i5.svg",
+      "count": 1
+    }
+  ],
+  "ground": "",
+  "extras": {
+    "hb_1": "/game-data/pixel-art/hb_1.svg",
+    "hb_2": "/game-data/pixel-art/hb_2.svg",
+    "hb_3": "/game-data/pixel-art/hb_3.svg",
+    "hb_4": "/game-data/pixel-art/hb_4.svg",
+    "mat_sit1": "/game-data/pixel-art/mat_sit1.svg",
+    "mat_sit2": "/game-data/pixel-art/mat_sit2.svg",
+    "mat_sit3": "/game-data/pixel-art/mat_sit3.svg",
+    "mat_lie1": "/game-data/pixel-art/mat_lie1.svg",
+    "mat_lie2": "/game-data/pixel-art/mat_lie2.svg",
+    "flag_1": "/game-data/pixel-art/flag_1.svg",
+    "flag_2": "/game-data/pixel-art/flag_2.svg"
+  },
+  "npcBack": {},
+  "_npcNames": {
+    "n_0c08eceff67b302bb7196570": "밴드티 수집가",
+    "n_81fc179bb4c1a6599c0a2f51": "슬램존 단골",
+    "n_b742d7c2ce66d76e58cf7708": "헤드뱅어",
+    "n_5abc7641114a80a46dd386ab": "돗자리 재즈러",
+    "n_bc2114896d07056ff196d7e7": "그루브 탐험가",
+    "n_894ec91b61d59e44e7e21d75": "밤샘 밴드팬",
+    "n_21024305ddfb0fbccaebb826": "케이팝 러버",
+    "n_da33a5324ae8c2c792c174be": "뭔가 근엄하고 흥이 많은 녀석",
+    "n_5bfa2ca4fc899bd5cf96829a": "힙합퍼",
+    "n_08983f945b3f781b00b64ae8": "레이브 러버",
+    "n_9aba95550f73b7d1a10dcbca": "말없는 관객",
+    "n_da657f4932adcc75149ae91d": "사탕 나눔러",
+    "n_bb0131d8b8f7bc9e0c46fec8": "젤리 나눔러",
+    "n_508c01baedef79979984a2da": "초코 나눔러",
+    "n_48e11e0acd94115830cee3ab": "이어폰 낀 관객",
+    "n_5df827fd9284130ac6b08530": "포락 매니아",
+    "n_d0acf4afa865f38f1bb0c83b": "락발라드 매니아",
+    "n_b205b3110d751c479fde10c4": "플란넬 셔츠가 잘 어울리는 관객",
+    "n_23f29c94c617a31a47a1d696": "39",
+    "n_4bf1490d47a7ce0cf5f8b8a2": "수염 메탈헤드",
+    "n_16abfd86ca6f69d610ad39db": "일본인 원정러"
+  }
+}
