@@ -1,3 +1,7 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "regions": ["hnd1"],
+  "redirects": [
+    { "source": "/", "destination": "/game", "permanent": false }
+  ]
 }
