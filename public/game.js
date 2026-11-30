@@ -1094,14 +1094,14 @@ async function boot() {
     return;
   }
   const nameInput = $('#nameInput');
-  try { nameInput.value = localStorage.getItem('kg_game_name') || ''; } catch {}
+  // 이름은 기억하지 않는다: 들어올 때마다 빈칸 ('내 이름')에서 시작
+  try { localStorage.removeItem('kg_game_name'); } catch {}
   nameInput.focus();
   $('#startForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const name = nameInput.value.trim();
     if (!name) return;
     state.name = name;
-    try { localStorage.setItem('kg_game_name', name); } catch {}
     $('#hudName').textContent = name;
     $('#start').hidden = true;
     $('#hud').hidden = false;
