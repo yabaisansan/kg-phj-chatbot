@@ -123,3 +123,9 @@
 - **정적 파일:** Vercel에서는 `public/`을 CDN이 직접 내보낸다(`vercel.json` cleanUrls로 `/game`→game.html). `public/vendor/`(marked·DOMPurify)는 `npm run vendor`로 node_modules에서 복사.
 - **테스트:** 로컬 사본 테스트는 그대로(`STORAGE=file DATA_DIR=<사본> PORT=3101 ...`). Redis 동작은 가짜 Upstash 서버로 확인했다(서버 2대가 같은 Redis를 쓰는 상황 포함).
 - **제한:** Vercel 요청 본문은 4.5MB까지라 관리자 지식 업로드는 그보다 작은 파일만. Vercel Hobby는 비상업용.
+
+## 8. 모바일 조작 (2026-11-30~)
+- 터치 기기(`hover: none` + `pointer: coarse`, 또는 첫 터치)면 `body.touch` — 왼쪽 아래 이동 패드(`#pad`, 기울인 만큼 속도) · 오른쪽 아래 말 걸기 버튼(`#actBtn`, 가까운 NPC가 있으면 주황색으로 깜빡임). 키보드 조작은 그대로.
+- 대화 중(`body.talking`)에는 패드·버튼을 숨기고, 폭 600px 이하에서는 상태창·기록 버튼도 숨긴다(키보드가 올라오면 공간이 부족해서).
+- 폰 키보드 높이는 `visualViewport`로 재서 CSS 변수 `--kb`에 넣고, 대화창을 그만큼 올린다. 대화 중 카메라는 상태창 아래~대화창 위 사이에 두 사람이 오게 맞추고, 맵 경계 밖(잔디)까지 움직일 수 있다.
+- 창 크기 변경(회전·주소창 접힘) 때 캔버스 표시 크기를 직접 맞춘다(Phaser Scale.NONE은 배율이 같으면 style을 안 바꿔 빈 띠가 생겼음).

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>스몰토크에서 살아남기 ~ 페스티벌 편 ~</title>
   <meta name="description" content="록 페스티벌에서 AI 관객들에게 말을 걸어 21:00 헤드라이너 전까지 덕질 메이트 3명을 만들어 보세요.">
   <!-- 링크 미리보기 (슬랙·카톡 등) -->
@@ -147,6 +147,43 @@
     #start .goal li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; }
     #start .goal li > span:first-child { font-weight: bold; }
     #start .goal b { color: #b4462b; font-weight: normal; }
+
+    /* ── 터치(모바일) 조작 ── body.touch일 때만 보인다 */
+    #pad, #actBtn { display: none; }
+    body.touch.playing:not(.talking) #pad, body.touch.playing:not(.talking) #actBtn { display: block; }
+    #game, #pad, #actBtn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+    button, .chip { touch-action: manipulation; }   /* 두 번 탭 확대 막기 */
+    #pad { position: fixed; z-index: 6; left: calc(20px + env(safe-area-inset-left)); bottom: calc(24px + env(safe-area-inset-bottom)); width: 128px; height: 128px; border-radius: 50%; background: rgba(255, 251, 234, .35); border: 3px solid rgba(27, 27, 31, .55); }
+    #pad .knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); pointer-events: none; }
+    #pad.on { background: rgba(255, 251, 234, .5); }
+    #actBtn { position: fixed; z-index: 6; right: calc(20px + env(safe-area-inset-right)); bottom: calc(40px + env(safe-area-inset-bottom)); width: 92px; height: 92px; border-radius: 50%; padding: 0; font: inherit; font-size: 15px; line-height: 1.2; color: var(--ink); background: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); opacity: .7; }
+    #actBtn.near { background: var(--accent); color: #fff; opacity: 1; animation: actPulse 1.2s infinite; }
+    #actBtn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    @keyframes actPulse { 50% { transform: scale(1.06); } }
+    /* 폰 키보드가 올라오면 대화창·기록을 키보드 위로 (--kb는 game.js가 visualViewport로 계산) */
+    #talk { bottom: calc(16px + var(--kb, 0px)); }
+    body.touch #talk { bottom: calc(8px + var(--kb, 0px) + env(safe-area-inset-bottom)); }
+    body.touch #hud .keys { display: none; }
+    /* 좁은 화면: HUD·버튼을 작게, 대화 기록 버튼과 겹치지 않게 */
+    @media (max-width: 600px) {
+      #hud { top: 8px; left: 8px; padding: 6px 8px; font-size: 12px; max-width: calc(100vw - 104px); }
+      #hud .title { font-size: 13px; }
+      #hud .stats { font-size: 12px; gap: 8px; }
+      #hudBag .slot { width: 30px; height: 30px; }
+      #logBtn { top: 8px; right: 8px; font-size: 13px; padding: 6px 8px; }
+      #toast { top: auto; bottom: calc(170px + env(safe-area-inset-bottom)); right: 8px; left: 8px; max-width: none; font-size: 14px; }
+      #log { top: 52px; right: 8px; left: 8px; width: auto; bottom: calc(8px + var(--kb, 0px)); }
+      #talk { width: calc(100vw - 16px); padding: 8px; gap: 6px; }
+      body.talking #hud, body.talking #logBtn { display: none; }   /* 키보드가 올라온 좁은 화면: 대화하는 동안 상태창을 숨겨 말풍선 자리 확보 */
+      #talk .head { font-size: 13px; gap: 8px; }
+      #talk .head > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #talk .head .btns { flex: none; }
+      #talk .btn { font-size: 13px; padding: 6px 9px; white-space: nowrap; }
+      .bubble { max-width: 220px; font-size: 14px; }
+      #start .card { padding: 22px 16px 18px; gap: 12px; }
+      #start h1 { font-size: 22px; } #start h1 .sub { font-size: 19px; }
+      #start .goal { padding: 12px; font-size: 13px; }
+    }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -161,9 +198,12 @@
     <div class="keys">이동 방향키·WASD · 말 걸기 Space · 자리 뜨기 Esc · 기록 L</div>
   </div>
   <button id="logBtn" class="btn ghost" type="button" hidden>대화 기록</button>
+  <!-- 터치 조작: 왼쪽 이동 패드 · 오른쪽 말 걸기 -->
+  <div id="pad" aria-hidden="true"><div class="knob"></div></div>
+  <button id="actBtn" type="button">말 걸기</button>
 
   <div id="talk" class="px" hidden>
-    <div class="head"><span><b id="talkWith"></b>와(과) 대화 중</span><span class="btns"><button class="btn ghost" id="hintBtn" type="button" title="말문이 막힐 때 할 만한 말을 추천받아요">💡 힌트 <span id="hintLeft">3</span></button><button class="btn ghost" id="leaveBtn" type="button">자리 뜨기 (Esc)</button></span></div>
+    <div class="head"><span><b id="talkWith"></b>와(과) 대화 중</span><span class="btns"><button class="btn ghost" id="hintBtn" type="button" title="말문이 막힐 때 할 만한 말을 추천받아요">💡 힌트 <span id="hintLeft">3</span></button><button class="btn ghost" id="leaveBtn" type="button">자리 뜨기<span class="key-esc"> (Esc)</span></button></span></div>
     <div id="gaugeBox" hidden>
       <div class="gauge"><span>흥미</span><span class="bar" id="gaugeBar"></span><span class="num" id="gaugeNum"></span><span class="delta" id="gaugeDelta"></span></div>
       <div id="gaugeWhy"></div>
@@ -199,7 +239,7 @@
       <p>사람들에게 말을 걸어 덕질 메이트를 만들어 보세요.</p>
       <ul class="goal" aria-label="게임 목표">
         <li><span aria-hidden="true">*</span><span><b><span id="goalEnd">21:00</span> 헤드라이너</b> 전까지 <b>친구 <span id="goalFriends">3</span>명</b>을 만들면 성공!</span></li>
-        <li><span aria-hidden="true">*</span><span>다가가서 <b>Space</b>로 말을 걸어요. 대화가 즐거우면 흥미 게이지가 올라 친구(♥)가 돼요.</span></li>
+        <li><span aria-hidden="true">*</span><span>다가가서 <b class="key-talk">Space</b>로 말을 걸어요. 대화가 즐거우면 흥미 게이지가 올라 친구(♥)가 돼요.</span></li>
         <li><span aria-hidden="true">*</span><span>말할수록 소셜 배터리가 줄어요. 0이 되면 집에 가야 하니 휴식존에서 쉬어 가세요.</span></li>
         <li><span aria-hidden="true">*</span><span>할 말이 막히면 힌트를 써요. (한 판에 <span id="goalHints">3</span>번)</span></li>
       </ul>

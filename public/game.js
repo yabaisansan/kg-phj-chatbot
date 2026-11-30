@@ -8,6 +8,8 @@ const VIEW_W = 640, VIEW_H = 360;           // 내부 해상도 (정수 배율�
 const TALK_RANGE = 46;                      // 말 걸 수 있는 거리
 const INITIATE_RANGE = 84;                  // 먼저 말 거는 NPC가 반응하는 거리
 const SPEED = 120;
+// 터치(모바일) 조작: 이동 패드 입력값(-1~1)과 터치 모드 여부
+const touch = { on: false, x: 0, y: 0, active: false };
 const SKIN = 0xffe0b5, INK = 0x2b2b2b;
 
 const $ = (s) => document.querySelector(s);
@@ -310,7 +312,8 @@ class FestivalScene extends Phaser.Scene {
     // 카메라
     const cam = this.cameras.main;
     // 아래쪽 여유: 대화 중 입력창에 말풍선이 가리지 않도록 카메라를 위로 올릴 공간
-    cam.setBounds(0, 0, world.width, world.height + 140);
+    this.camBounds = [0, 0, world.width, world.height + 140];
+    cam.setBounds(...this.camBounds);
     cam.startFollow(this.player, true, 0.15, 0.15);
     cam.setRoundPixels(true);
 
@@ -572,9 +575,11 @@ class FestivalScene extends Phaser.Scene {
       if (k.RIGHT.isDown || k.D.isDown) vx += 1;
       if (k.UP.isDown || k.W.isDown) vy -= 1;
       if (k.DOWN.isDown || k.S.isDown) vy += 1;
+      if (!vx && !vy && touch.active) { vx = touch.x; vy = touch.y; }   // 터치 패드
     }
-    const len = Math.hypot(vx, vy) || 1;
-    p.setVelocity((vx / len) * SPEED, (vy / len) * SPEED);
+    const len = Math.hypot(vx, vy);
+    const sp = len ? (SPEED * Math.min(1, len)) / len : 0;               // 키보드는 항상 최고 속도, 패드는 기울인 만큼
+    p.setVelocity(vx * sp, vy * sp);
     if (vx) p.setFlipX(vx < 0);
     p.setAngle(vx || vy ? Math.sin(time / 70) * 4 : 0);
     p.setDepth(p.y);
@@ -594,8 +599,9 @@ class FestivalScene extends Phaser.Scene {
 
     // 말 걸기 안내
     const near = state.talking ? null : this.nearestNpc(TALK_RANGE);
-    if (near) this.bubbles.show('hint', near, `${esc(near.npc.name)} · <b>Space</b> 말 걸기`, { kind: 'hint', below: true });   // NPC 머리 위 말풍선과 겹치지 않게 발밑에
+    if (near) this.bubbles.show('hint', near, touch.on ? `${esc(near.npc.name)} · <b>말 걸기</b>` : `${esc(near.npc.name)} · <b>Space</b> 말 걸기`, { kind: 'hint', below: true });   // NPC 머리 위 말풍선과 겹치지 않게 발밑에
     else if (this.bubbles.has('hint')) this.bubbles.hide('hint', false);
+    if (touch.on && Boolean(near) !== this.actNear) { this.actNear = Boolean(near); $('#actBtn').classList.toggle('near', this.actNear); }
 
     // 먼저 말 거는 NPC — 가까이 올 때마다 말을 걸고(같은 NPC는 12초에 한 번), 멀어지면 말풍선을 내린다
     for (const s of this.npcs) {
@@ -677,8 +683,13 @@ function fitTalkCamera() {
   const r = scene.game.canvas.getBoundingClientRect();
   const k = (r.height / scene.scale.height) * cam.zoom;          // 월드 1px이 화면에서 몇 px인지
   const barTop = ui.talk.getBoundingClientRect().top;
-  const freeH = Math.max(80, barTop - Math.max(r.top, 0));       // 입력창 위로 보이는 높이(화면 px)
-  const centerShift = (r.top + r.height / 2) - (Math.max(r.top, 0) + freeH / 2);
+  const hud = $('#hud');
+  const top = Math.max(r.top, 0, hud.hidden ? 0 : hud.getBoundingClientRect().bottom);   // 왼쪽 위 상태창 아래부터 (폰에서는 상태창이 화면 폭을 거의 다 쓴다)
+  const freeH = Math.max(80, barTop - top);                       // 상태창과 입력창 사이 보이는 높이(화면 px)
+  const centerShift = (r.top + r.height / 2) - (top + freeH / 2);
+  // 세로로 긴 폰 화면은 맵 높이와 화면 높이가 비슷해 카메라가 맵 경계에 막힌다 → 대화 중에는 맵 밖(잔디)까지 움직일 수 있게
+  const [bx, by, bw, bh] = scene.camBounds;
+  cam.setBounds(bx, by - 640, bw, bh + 1280);
   cam.setFollowOffset(0, -Math.round(centerShift / k));
 }
 async function useHint() {
@@ -925,6 +936,8 @@ function startTalk(scene, sprite) {
   const npc = sprite.npc;
   if (sprite.frontKey) sprite.setTexture(sprite.frontKey);   // 무대를 보던 NPC가 돌아봄
   state.talking = { scene, sprite, npc };
+  document.body.classList.add('talking');
+  touchRelease();
   scene.input.keyboard.enabled = false;           // 입력창에 타이핑하는 동안 이동·단축키 멈춤
   scene.player.setVelocity(0, 0);
   fitTalkCamera();                                   // 두 사람이 입력창에 가리지 않게 카메라를 올림
@@ -958,6 +971,8 @@ function endTalk() {
   if (t.said && (!g || g.status === 'talking') && !state.ended) changeBattery(-state.rules.batteryLeave);
   state.abort?.abort();
   state.talking = null;
+  document.body.classList.remove('talking');
+  if (touch.on) scrollTo(0, 0);                   // iOS: 키보드가 내려간 뒤 화면이 밀려 있지 않게
   if (t.sprite.backKey) t.scene.time.delayedCall(1200, () => { if (state.talking?.sprite !== t.sprite) t.sprite.setTexture(t.sprite.backKey); });   // 다시 무대를 봄
   ui.talk.hidden = true;
   ui.gauge.hidden = true;
@@ -965,6 +980,7 @@ function endTalk() {
   ui.input.blur();
   t.scene.input.keyboard.enabled = true;
   t.scene.cameras.main.setFollowOffset(0, 0);
+  t.scene.cameras.main.setBounds(...t.scene.camBounds);
   t.scene.input.keyboard.resetKeys();
   t.scene.bubbles.hide('me');
   // 1.8초 뒤 이 NPC의 말풍선을 내린다. 그 사이 다른 NPC와 대화를 시작해도 지운다(같은 NPC와 다시 이야기 중일 때만 남김)
@@ -1057,6 +1073,60 @@ document.addEventListener('keydown', (e) => {
 $('#logBtn').addEventListener('click', () => toggleLog(true));
 $('#logClose').addEventListener('click', () => toggleLog(false));
 
+// ═════════════ 터치(모바일) 조작 ═════════════
+// 터치 기기면 왼쪽 아래 이동 패드 + 오른쪽 아래 말 걸기 버튼을 보여 준다. 키보드 조작은 그대로 둔다.
+function enableTouch() {
+  if (touch.on) return;
+  touch.on = true;
+  document.body.classList.add('touch');
+  for (const el of document.querySelectorAll('.key-talk')) el.textContent = '말 걸기 버튼';
+  for (const el of document.querySelectorAll('.key-esc')) el.hidden = true;
+}
+if (matchMedia('(hover: none) and (pointer: coarse)').matches) enableTouch();
+addEventListener('touchstart', enableTouch, { once: true, passive: true });
+
+const pad = $('#pad'), knob = pad.querySelector('.knob');
+const PAD_R = 40;                                   // 손잡이가 움직이는 반지름(px)
+let padPointer = null;
+function padMove(e) {
+  const r = pad.getBoundingClientRect();
+  let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  const d = Math.hypot(dx, dy);
+  if (d > PAD_R) { dx = (dx / d) * PAD_R; dy = (dy / d) * PAD_R; }
+  knob.style.transform = `translate(${dx}px, ${dy}px)`;
+  const m = Math.min(1, d / PAD_R);
+  touch.active = m > 0.15;                          // 살짝 닿은 건 무시
+  touch.x = d ? (dx / PAD_R) : 0; touch.y = d ? (dy / PAD_R) : 0;
+}
+function touchRelease() {
+  padPointer = null;
+  touch.active = false; touch.x = touch.y = 0;
+  knob.style.transform = '';
+  pad.classList.remove('on');
+}
+pad.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  padPointer = e.pointerId;
+  try { pad.setPointerCapture(e.pointerId); } catch {}   // 손가락이 패드 밖으로 나가도 계속 받기
+  pad.classList.add('on');
+  padMove(e);
+});
+pad.addEventListener('pointermove', (e) => { if (e.pointerId === padPointer) padMove(e); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, (e) => { if (e.pointerId === padPointer) touchRelease(); });
+$('#actBtn').addEventListener('click', () => window.__festivalScene?.tryTalk());
+
+// 폰 키보드 높이 → CSS 변수 --kb (대화창을 키보드 위로 올리고, 카메라도 다시 맞춘다)
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const onVV = () => {
+    const kb = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
+    document.documentElement.style.setProperty('--kb', `${kb}px`);
+    requestAnimationFrame(fitTalkCamera);
+  };
+  vv.addEventListener('resize', onVV);
+  vv.addEventListener('scroll', onVV);
+}
+
 // ═════════════ 시작 ═════════════
 async function boot() {
   const startBtn = $('#startBtn'), err = $('#startErr');
@@ -1081,7 +1151,18 @@ async function boot() {
       scale: { mode: Phaser.Scale.NONE, autoCenter: Phaser.Scale.CENTER_BOTH, zoom: view0.zoom },
       scene,
     });
-    addEventListener('resize', () => { const v = fitView(); game.scale.setZoom(v.zoom); game.scale.resize(v.w, v.h); });
+    // 창 크기가 바뀌면(폰 회전·주소창 접힘 포함) 다시 맞춘다. Scale.NONE 모드는 배율이 그대로면 캔버스 표시 크기(style)를
+    // 갱신하지 않아서 빈 띠가 생기므로 직접 맞춘다
+    addEventListener('resize', () => {
+      const v = fitView();
+      game.scale.setZoom(v.zoom);
+      game.scale.resize(v.w, v.h);
+      game.canvas.style.width = `${v.w * v.zoom}px`;
+      game.canvas.style.height = `${v.h * v.zoom}px`;
+      game.scale.updateCenter();
+      game.scale.updateBounds();
+      requestAnimationFrame(fitTalkCamera);
+    });
     if (new URLSearchParams(location.search).has('debug')) window.__festival = { game, scene, state };
     startBtn.disabled = false;
     startBtn.textContent = '입장하기';
@@ -1096,7 +1177,7 @@ async function boot() {
   const nameInput = $('#nameInput');
   // 이름은 기억하지 않는다: 들어올 때마다 빈칸 ('내 이름')에서 시작
   try { localStorage.removeItem('kg_game_name'); } catch {}
-  nameInput.focus();
+  if (!touch.on) nameInput.focus();
   $('#startForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const name = nameInput.value.trim();
@@ -1106,7 +1187,9 @@ async function boot() {
     $('#start').hidden = true;
     $('#hud').hidden = false;
     $('#logBtn').hidden = false;
+    document.body.classList.add('playing');
     nameInput.blur();
+    if (touch.on) scrollTo(0, 0);
     startDay();
     scene.ready = true;
   });
